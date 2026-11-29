@@ -1,0 +1,176 @@
+/* Prophetic Intercession — Version C interactions */
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var body = document.body;
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var CONFIG = window.PI_SITE || {};
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  /* ---------- mobile menu + dropdowns ---------- */
+  var burger = $(".burger");
+  if (burger) burger.addEventListener("click", function () {
+    var open = body.classList.toggle("nav-open");
+    burger.setAttribute("aria-expanded", String(open));
+  });
+  $$(".menu > li > button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var li = b.parentNode, open = !li.classList.contains("open");
+      $$(".menu > li.open").forEach(function (x) { if (x !== li) x.classList.remove("open"); });
+      li.classList.toggle("open", open);
+      b.setAttribute("aria-expanded", String(open));
+    });
+  });
+  document.addEventListener("click", function (e) { if (!e.target.closest(".menu")) $$(".menu > li.open").forEach(function (x) { x.classList.remove("open"); }); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { body.classList.remove("nav-open"); $$(".menu > li.open").forEach(function (x) { x.classList.remove("open"); }); } });
+
+  /* ---------- reveal ---------- */
+  var io = "IntersectionObserver" in window ? new IntersectionObserver(function (en) {
+    en.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); } });
+  }, { threshold: 0.12 }) : null;
+  function watch(el) { if (io) io.observe(el); else el.classList.add("in"); }
+  $$(".rv").forEach(watch);
+  new MutationObserver(function () { $$(".rv:not(.in)").forEach(watch); }).observe(body, { childList: true, subtree: true });
+
+  /* ---------- counting stats ---------- */
+  $$("[data-count]").forEach(function (el) {
+    var end = +el.getAttribute("data-count"), suf = el.getAttribute("data-suffix") || "", done = false;
+    function run() {
+      if (done) return; done = true;
+      if (reduce) { el.textContent = end + suf; return; }
+      var t0 = performance.now();
+      (function step(t) {
+        var p = Math.min(1, (t - t0) / 1600), e = 1 - Math.pow(1 - p, 3);
+        el.textContent = Math.round(end * e) + suf;
+        if (p < 1) requestAnimationFrame(step);
+      })(t0);
+    }
+    if (io) new IntersectionObserver(function (en, o) { if (en[0].isIntersecting) { run(); o.disconnect(); } }).observe(el); else run();
+  });
+
+  /* ---------- prayer globe (canvas) ---------- */
+  var cv = $("#globe");
+  if (cv && cv.getContext) {
+    var ctx = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1), W, R;
+    var pts = [], N = 900, ga = Math.PI * (3 - Math.sqrt(5));
+    for (var i = 0; i < N; i++) { var y = 1 - (i / (N - 1)) * 2, r = Math.sqrt(1 - y * y), th = ga * i; pts.push([Math.cos(th) * r, y, Math.sin(th) * r]); }
+    function ll(lat, lon) { var a = lat * Math.PI / 180, o = lon * Math.PI / 180; return [Math.cos(a) * Math.cos(o), Math.sin(a), Math.cos(a) * Math.sin(o)]; }
+    var hub = ll(4.05, 9.7); // Douala, Cameroon — prison outreach
+    var pins = [ll(39, -98), ll(9, 8), ll(-1, 37), ll(6, -1), ll(51, 0), ll(-26, 28), ll(25, 55), ll(44, -79)];
+    function size() { W = cv.clientWidth; cv.width = W * dpr; cv.height = W * dpr; R = W * 0.38; }
+    size(); window.addEventListener("resize", size);
+    var rot = -0.35, tilt = 0.32;
+    function proj(p) {
+      var x = p[0] * Math.cos(rot) - p[2] * Math.sin(rot), z = p[0] * Math.sin(rot) + p[2] * Math.cos(rot), y = p[1];
+      var y2 = y * Math.cos(tilt) - z * Math.sin(tilt), z2 = y * Math.sin(tilt) + z * Math.cos(tilt);
+      return [W / 2 + x * R, W / 2 - y2 * R, z2];
+    }
+    function arc(a, b, t) {
+      var steps = 40; ctx.beginPath();
+      for (var k = 0; k <= steps; k++) {
+        var f = k / steps, m = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+        var len = Math.hypot(m[0], m[1], m[2]), lift = 1 + 0.22 * Math.sin(Math.PI * f);
+        var q = proj([m[0] / len * lift, m[1] / len * lift, m[2] / len * lift]);
+        if (k === 0) ctx.moveTo(q[0], q[1]); else ctx.lineTo(q[0], q[1]);
+      }
+      var g = ctx.createLinearGradient(0, 0, W, W); g.addColorStop(0, "rgba(239,91,143,.9)"); g.addColorStop(1, "rgba(217,174,85,.9)");
+      ctx.strokeStyle = g; ctx.lineWidth = 1.4; ctx.setLineDash([4, 6]); ctx.lineDashOffset = -t / 40; ctx.stroke(); ctx.setLineDash([]);
+    }
+    function frame(t) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, W);
+      var glow = ctx.createRadialGradient(W / 2, W / 2, R * .2, W / 2, W / 2, R * 1.25);
+      glow.addColorStop(0, "rgba(239,91,143,.16)"); glow.addColorStop(1, "rgba(239,91,143,0)");
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(W / 2, W / 2, R * 1.25, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.12)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(W / 2, W / 2, R, 0, 7); ctx.stroke();
+      for (var i = 0; i < pts.length; i++) {
+        var q = proj(pts[i]); if (q[2] < -0.05) continue;
+        ctx.fillStyle = "rgba(255,255,255," + (0.12 + q[2] * 0.55).toFixed(3) + ")";
+        ctx.beginPath(); ctx.arc(q[0], q[1], 1.1 + q[2] * 0.9, 0, 7); ctx.fill();
+      }
+      pins.forEach(function (p) { var q = proj(p); if (q[2] > 0) arc(hub, p, t); });
+      pins.forEach(function (p, i) {
+        var q = proj(p); if (q[2] <= 0) return;
+        var pulse = (t / 1400 + i * .17) % 1;
+        ctx.strokeStyle = "rgba(217,174,85," + (0.6 * (1 - pulse)).toFixed(3) + ")"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(q[0], q[1], 4 + pulse * 12, 0, 7); ctx.stroke();
+        ctx.fillStyle = "#f0d595"; ctx.beginPath(); ctx.arc(q[0], q[1], 3.2, 0, 7); ctx.fill();
+      });
+      var h = proj(hub);
+      if (h[2] > 0) {
+        var pu = (t / 1100) % 1;
+        ctx.strokeStyle = "rgba(239,91,143," + (0.8 * (1 - pu)).toFixed(3) + ")"; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(h[0], h[1], 6 + pu * 20, 0, 7); ctx.stroke();
+        ctx.fillStyle = "#ef5b8f"; ctx.beginPath(); ctx.arc(h[0], h[1], 6, 0, 7); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(h[0], h[1], 2.4, 0, 7); ctx.fill();
+      }
+      if (!reduce) { rot += 0.0016; requestAnimationFrame(frame); }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- featured series day tabs ---------- */
+  var series = $("[data-series]");
+  if (series) {
+    var tabs = $$(".day-tab", series), player = $(".series-player", series), panel = $(".day-panel", series);
+    function show(b) {
+      tabs.forEach(function (x) { x.classList.toggle("active", x === b); x.setAttribute("aria-selected", String(x === b)); });
+      var id = b.getAttribute("data-yt"), title = b.getAttribute("data-title"), n = b.getAttribute("data-n");
+      player.innerHTML = '<button class="media-thumb video" data-yt="' + esc(id) + '" aria-label="Play ' + esc(title) + '"><img src="https://i.ytimg.com/vi/' + esc(id) + '/hqdefault.jpg" alt=""><span class="play"></span></button>';
+      panel.innerHTML = '<div><span class="gdate">Day ' + esc(n) + ' · Live prayer on YouTube</span><h3>' + esc(title) + '</h3></div>' +
+        '<a class="btn btn-night btn-sm" href="https://www.youtube.com/watch?v=' + esc(id) + '" target="_blank" rel="noopener">Watch on YouTube <span class="ar">→</span></a>';
+    }
+    tabs.forEach(function (b) { b.addEventListener("click", function () { show(b); }); });
+    show(tabs[0]);
+  }
+
+  /* ---------- sevenfold mandate: list + detail card ---------- */
+  var mand = $("[data-mandate]");
+  if (mand) {
+    var btns = $$(".m-list button", mand), card = $(".m-card", mand);
+    function pick(b) {
+      btns.forEach(function (x) { x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", String(x === b)); });
+      card.innerHTML = '<span class="pill">Mandate ' + esc(b.getAttribute("data-n")) + ' of 7</span><h3>' + esc(b.getAttribute("data-title")) + '</h3><p>' + esc(b.getAttribute("data-text")) + '</p><p class="refs">' + esc(b.getAttribute("data-refs")) + '</p><a class="btn btn-night btn-sm" href="about.html#mandate">Read the full mandate <span class="ar">→</span></a>';
+      card.classList.remove("swap"); void card.offsetWidth; card.classList.add("swap");
+    }
+    btns.forEach(function (b) { b.addEventListener("click", function () { pick(b); }); });
+    pick(btns[0]);
+  }
+
+  /* ---------- prophetic spotlight: latest 3 words ---------- */
+  var spot = $("#spot-words");
+  if (spot && window.PI_WORDS) {
+    var ws = PI_WORDS.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); }).slice(0, 3);
+    spot.innerHTML = ws.map(function (w) {
+      var img = w.youtube ? "https://i.ytimg.com/vi/" + w.youtube + "/mqdefault.jpg" : (w.image || "assets/img/gallery/g05-sm.jpg");
+      return '<a class="spot-card rv in" href="prophetic.html"><img src="' + esc(img) + '" alt="" loading="lazy"><div><span class="tag ' + (w.kind === "warning" ? "warn" : "kind") + '">' + (w.kind === "warning" ? "Warning" : "Prophetic word") + '</span> <span class="tag status st-' + esc(w.status || "watching") + '">' + esc((w.status || "watching").replace(/^./, function (c) { return c.toUpperCase(); })) + '</span><h4>' + esc(w.title) + '</h4></div></a>';
+    }).join("");
+  }
+
+  /* ---------- toast, copy, forms ---------- */
+  var toastEl;
+  function toast(msg) {
+    if (!toastEl) { toastEl = document.createElement("div"); toastEl.className = "toast"; toastEl.setAttribute("role", "status"); body.appendChild(toastEl); }
+    toastEl.textContent = msg; toastEl.classList.add("show");
+    clearTimeout(toastEl._t); toastEl._t = setTimeout(function () { toastEl.classList.remove("show"); }, 2600);
+  }
+  window.PI_toast = toast;
+  document.addEventListener("click", function (e) {
+    var btn = e.target.closest("[data-copy]");
+    if (!btn || btn.closest(".ge-panel")) return;
+    var text = btn.getAttribute("data-copy");
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { toast("Copied"); });
+    else toast(text);
+  });
+  $$("form[data-mail-form]").forEach(function (form) {
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      var data = new FormData(form), lines = [];
+      data.forEach(function (v, k) { if (String(v).trim()) lines.push(k.charAt(0).toUpperCase() + k.slice(1) + ": " + v); });
+      if (!CONFIG.contactEmail) { toast("Our email line is being set up. Please reach us on our WhatsApp prayer group for now."); return; }
+      location.href = "mailto:" + CONFIG.contactEmail + "?subject=" + encodeURIComponent((form.getAttribute("data-subject") || "Message") + " — " + (data.get("name") || "Website visitor")) + "&body=" + encodeURIComponent(lines.join("\n"));
+    });
+  });
+  $$("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
+})();
