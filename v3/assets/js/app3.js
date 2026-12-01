@@ -50,6 +50,7 @@
   });
 
   /* ---------- prayer globe (canvas) ---------- */
+  window.PI_globeFallback = function () {
   var cv = $("#globe");
   if (cv && cv.getContext) {
     var ctx = cv.getContext("2d"), dpr = Math.min(2, window.devicePixelRatio || 1), W, R;
@@ -108,6 +109,7 @@
     }
     requestAnimationFrame(frame);
   }
+  };
 
   /* ---------- featured series day tabs ---------- */
   var series = $("[data-series]");

@@ -97,7 +97,13 @@ var PI_GALLERY = [
   { n: "11", caption: "Lost in worship" },
   { n: "12", caption: "Declaring the Word" },
   { n: "13", caption: "In the place of prayer" },
-  { n: "14", caption: "Prophetic Intercessor — convener & host" }
+  { n: "14", caption: "Prophetic Intercessor — convener & host" },
+  { n: "18", caption: "Prophetic Intercessor" },
+  { n: "19", caption: "At the altar" },
+  { n: "15", caption: "Ministering the Word" },
+  { n: "17", caption: "Releasing the Word" },
+  { n: "16", caption: "Teaching" },
+  { n: "20", caption: "Under the dove" }
 ];
 
 /* GIVING — the methods shown in the giving engine on give.html */

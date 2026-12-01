@@ -157,7 +157,7 @@ steps = "".join(f'<li><div><h4>{h}</h4><p>{p}</p></div><span class="ref">{r}</sp
 
 home = f'''
 <section class="hero">
-  <div class="hero-bg"><img src="assets/img/hero-worship.jpg" alt="" fetchpriority="high"></div>
+  <div class="hero-bg"><img src="assets/img/gallery/g20.jpg" alt="" fetchpriority="high"></div>
   <div class="rings"></div>
   <div class="wrap">
     <div class="hero-grid">
@@ -173,9 +173,7 @@ home = f'''
       </div>
       <div class="globe-wrap" aria-label="A globe showing intercessors connected from Douala, Cameroon to the nations">
         <canvas id="globe"></canvas>
-        <span class="globe-tag" style="left:2%;top:58%"><img src="assets/img/logo.png" alt="">Douala · Cameroon</span>
-        <span class="globe-tag" style="right:2%;top:22%">North America</span>
-        <span class="globe-tag" style="right:10%;bottom:10%">Online · Zoom, TikTok &amp; YouTube</span>
+        <p class="globe-cap"><span class="dot"></span>Praying together from Douala to North America and beyond</p>
       </div>
     </div>
     <div class="stats">
@@ -251,7 +249,7 @@ home = f'''
         <a href="blog.html"><span><strong>Stories &amp; teachings</strong><small>The blog</small></span><span class="ar">→</span></a>
       </div>
     </div>
-    <div class="portrait rv" style="--d:.1s"><img src="assets/img/gallery/g14.jpg" alt="Prophetic Intercessor ministering in prayer"><div class="name"><strong>Prophetic Intercessor</strong><small>Convener &amp; Host, Prophetic Intercession</small></div></div>
+    <div class="portrait rv" style="--d:.1s"><img src="assets/img/gallery/g18.jpg" alt="Portrait of Prophetic Intercessor"><div class="name"><strong>Prophetic Intercessor</strong><small>Convener &amp; Host, Prophetic Intercession</small></div></div>
   </div>
 </section>
 
@@ -298,7 +296,7 @@ home = f'''
       <a href="prayer.html#watch"><small>Prayer</small><strong>Take a 24/7 watch</strong><p>Pick a one-hour slot so the altar is always covered.</p><span class="link-ar">Sign up →</span></a>
       <a href="prayer.html#bible-tracker"><small>The Word</small><strong>Bible reading tracker</strong><p>Read through with us for 21 or 40 days.</p><span class="link-ar">Start reading →</span></a>
       <a href="testimonies.html"><small>Testimonies</small><strong>Share your testimony</strong><p>Tell us what God has done — it may encourage someone else.</p><span class="link-ar">Share →</span></a>
-      <a href="channels.html"><small>Channels</small><strong>Pray online with us</strong><p>WhatsApp, Zoom, TikTok and YouTube — one global altar.</p><span class="link-ar">See channels →</span></a>
+      <a href="channels.html"><small>Channels</small><strong>Pray online with us</strong><p>WhatsApp, Zoom, TikTok and YouTube.</p><span class="link-ar">See channels →</span></a>
       <a href="gallery.html"><small>Gallery</small><strong>Moments in ministry</strong><p>Prayer, worship and the preaching of the Word.</p><span class="link-ar">View gallery →</span></a>
       <a href="outreach.html"><small>Serve</small><strong>Serve in outreach</strong><p>Stand with us in prisons, rural missions and the orphanage.</p><span class="link-ar">Learn more →</span></a>
     </div>
@@ -338,24 +336,16 @@ home = f'''
         <span class="kicker" style="color:var(--gold-soft)">Stay connected</span>
         <h2>Start every day <span class="hl-gold">in prayer</span> with us</h2>
         <p>Join our WhatsApp prayer family for fliers, prophetic words and Zoom links — and follow live prayer on TikTok and YouTube.</p>
-        <div class="promo-feats"><div><strong>Prayer alerts</strong><span>Shared first on WhatsApp</span></div><div><strong>Live sessions</strong><span>On TikTok &amp; YouTube</span></div></div>
         <div class="promo-btns"><a class="btn btn-whatsapp" data-link="whatsapp" href="channels.html">{WA} Join on WhatsApp</a><a class="btn btn-yt" data-link="youtube" href="media.html">{YT} YouTube</a><a class="btn btn-line-w" data-link="tiktok" href="channels.html">{TT} TikTok</a></div>
       </div>
-      <div class="phone" aria-hidden="true"><div class="phone-screen">
-        <div class="ph-top"><img src="assets/img/logo.png" alt=""><span><strong>Prophetic Intercession</strong><small>Prayer family</small></span></div>
-        <div class="ph-body">
-          <div class="bub"><b>Prayer focus</b>“Wilt thou not revive us again?” — Psalm 85:6</div>
-          <div class="bub"><b>New on YouTube</b><img src="https://i.ytimg.com/vi/tucTp7GnCZg/mqdefault.jpg" alt="">Understanding the Power of Priesthood</div>
-          <div class="bub"><b>Prophetic Watch</b>A new word has been published — read and pray.</div>
-        </div>
-      </div></div>
+      <div class="promo-photo"><img src="assets/img/gallery/g17.jpg" alt="Prophetic Intercessor preaching"></div>
     </div>
   </div>
 </section>
 '''
 page("index.html", "Prophetic Intercession — Standing in the gap for the nations",
      "A global interdenominational ministry raising a prophetic and intercessory tribe. Pray with us on Zoom, TikTok and YouTube.",
-     home, '<script src="assets/js/events.js"></script>\n<script src="assets/js/blog.js"></script>\n')
+     home, '<script src="assets/js/events.js"></script>\n<script src="assets/js/blog.js"></script>\n<script type="module" src="assets/js/globe.js"></script>\n')
 
 # ================================ ABOUT ================================
 PILLARS = [("flame", "Prayer & Intercession", "“We will give ourselves continually to prayer, and to the ministry of the word.”", "Acts 6:4 · Isaiah 62:6–7"),
@@ -366,7 +356,7 @@ PILLARS = [("flame", "Prayer & Intercession", "“We will give ourselves continu
  ("globe", "Evangelism & Kingdom Service", "Taking the gospel to the ends of the earth.", "Romans 10:14 · 2 Timothy 4:5"),
  ("spark", "Miracles & the Supernatural", "He confirmed His word with signs following.", "Mark 16:20 · 1 Corinthians 12:10 · Acts 19:11")]
 about = phero("About us", "Raising a prophetic &amp; intercessory <span class='hl'>tribe</span>",
-              "A global interdenominational ministry — Christ-centred, led by the Spirit of God, and given to prayer.", "gallery/g01.jpg") + f'''
+              "A global interdenominational ministry — Christ-centred, led by the Spirit of God, and given to prayer.", "gallery/g19.jpg") + f'''
 <section class="sec"><div class="wrap g2">
   <div class="rv"><span class="kicker">The birth of the vision</span><h2 style="font-size:clamp(2rem,4vw,3rem)">From a burden to a global mandate</h2></div>
   <div class="rv"><p>The vision of Prophetic Intercession was birthed in the wake of 2020, out of a deep spiritual burden for prayer, revival and the emergence of a generation of prophetic intercessors.</p><p>It found full expression in <b>2023 through YouTube</b>, where people gathered for extended hours of prayer, standing in the gap for individuals, families and nations.</p><p class="muted">What began as a burden to pray for people has grown into a greater mandate: raising a global prophetic and intercessory tribe equipped to discern the heart of God, birth His purposes through prayer and become instruments of divine intervention in their generation.</p></div>
@@ -387,11 +377,11 @@ about = phero("About us", "Raising a prophetic &amp; intercessory <span class='h
 page("about.html", "About — Prophetic Intercession", "Vision, mission, sevenfold mandate, pillars, philosophy and anthem.", about)
 
 # ================================ CONVENER ================================
-convener = phero("Our Convener", "Prophetic <span class='hl'>Intercessor</span>", "Convener and host of Prophetic Intercession — a woman of prayer with a prophetic burden for revival.", "gallery/g14.jpg") + f'''
+convener = phero("Our Convener", "Prophetic <span class='hl'>Intercessor</span>", "Convener and host of Prophetic Intercession — a woman of prayer with a prophetic burden for revival.", "gallery/g18.jpg") + f'''
 <section class="sec"><div class="wrap word">
   <div class="rv"><span class="kicker">Her story</span><h2>A burden that became a <span class="hl">movement</span></h2><p>In the wake of 2020, God birthed in her the vision of Prophetic Intercession. From 2023 she began gathering people on YouTube for extended hours of prayer, standing in the gap for individuals, families and nations.</p><p class="muted">Under her leadership the ministry has taken prayer and the Gospel into prison in Douala, supported rural missions and begun building an orphanage.</p>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:20px"><a class="btn btn-yt" data-link="youtube" href="media.html">{YT} Watch on YouTube</a><a class="btn btn-line" href="events.html">Pray with her</a></div></div>
-  <div class="portrait rv"><img src="assets/img/gallery/g06.jpg" alt="Praying over the open Scriptures"><div class="name"><strong>“Everything by priesthood.”</strong><small>Her foundational conviction</small></div></div>
+  <div class="portrait rv"><img src="assets/img/gallery/g15.jpg" alt="Prophetic Intercessor ministering"><div class="name"><strong>“Everything by priesthood.”</strong><small>Her foundational conviction</small></div></div>
 </div></section>
 <section class="sec snow"><div class="wrap g2" style="align-items:start">
   <div class="rv"><span class="kicker">The journey</span><h2 style="font-size:clamp(2rem,4vw,3rem)">So far</h2></div>
@@ -421,7 +411,7 @@ prayer = phero("Prayer", "Let us <span class='hl'>stand</span> with you", "Send 
 page("prayer.html", "Prayer — Prophetic Intercession", "Prayer requests, 24/7 watch sign-up, Bible tracker and the WhatsApp prayer group.", prayer)
 
 # ================================ PROPHETIC ================================
-prophetic = phero("Prophetic Watch", "Words &amp; warnings, <span class='hl'>watched over</span>", "Published, prayed over and watched until they come to pass. “Write the vision, and make it plain… though it tarry, wait for it.” — Habakkuk 2:2–3", "gallery/g05.jpg") + '''
+prophetic = phero("Prophetic Watch", "Words &amp; warnings, <span class='hl'>watched over</span>", "Published, prayed over and watched until they come to pass. “Write the vision, and make it plain… though it tarry, wait for it.” — Habakkuk 2:2–3", "gallery/g20.jpg") + '''
 <section class="sec"><div class="wrap"><div class="g3" style="margin-bottom:34px">
 <div class="card rv"><span class="tag status st-watching">Watching</span><p style="margin-top:12px">Released — we are praying over it and watching for it.</p></div>
 <div class="card rv"><span class="tag status st-unfolding">Unfolding</span><p style="margin-top:12px">We are seeing it begin to come to pass.</p></div>
@@ -438,7 +428,7 @@ page("blog-post.html", "Blog — Prophetic Intercession", "An article from the P
      '<script src="assets/js/blog.js"></script>\n')
 
 # ================================ MEDIA ================================
-media = phero("Media", "Watch, listen &amp; <span class='hl'>pray</span>", "Prayer sessions, prophetic words and teachings — new YouTube uploads appear here automatically.", "gallery/g04.jpg") + f'''
+media = phero("Media", "Watch, listen &amp; <span class='hl'>pray</span>", "Prayer sessions, prophetic words and teachings — new YouTube uploads appear here automatically.", "gallery/g16.jpg") + f'''
 <section class="sec"><div class="wrap">
 <div class="panel rv" style="background:var(--night);color:#fff;border:0;display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:28px;padding:22px 28px"><div><strong style="font-family:var(--h);font-size:1.3rem">Prophetic Intercession on YouTube</strong><div style="color:rgba(255,255,255,.65);font-size:.9rem">@PropheticAndIntercession</div></div><a class="btn btn-yt" data-link="youtube" href="#">{YT} Subscribe</a></div>
 <div class="filters" role="group" aria-label="Filter media"><button class="filter active" data-filter="all" aria-pressed="true">All</button><button class="filter" data-filter="video" aria-pressed="false">Videos</button><button class="filter" data-filter="flyer" aria-pressed="false">Flyers</button><button class="filter" data-filter="message" aria-pressed="false">Messages</button></div>
@@ -452,7 +442,7 @@ page("gallery.html", "Gallery — Prophetic Intercession", "Photos from the mini
 
 # ================================ EVENTS ================================
 page("events.html", "Events — Prophetic Intercession", "Upcoming prayer gatherings and recent events.",
-     phero("Events", "Gather <span class='hl'>with us</span>", "Prayer stretches on Zoom and special gatherings. Announced in WAT — 6PM WAT is 11AM CST and 12 noon EST.", "gallery/g08.jpg") +
+     phero("Events", "Gather <span class='hl'>with us</span>", "Prayer stretches on Zoom and special gatherings. Announced in WAT — 6PM WAT is 11AM CST and 12 noon EST.", "gallery/g17.jpg") +
      '<section class="sec"><div class="wrap"><span class="kicker">Upcoming</span><div id="upcoming-events"></div></div></section><section class="sec snow"><div class="wrap"><span class="kicker">Recent gatherings</span><div id="past-events"></div></div></section>',
      '<script src="assets/js/events.js"></script>\n')
 
@@ -473,7 +463,7 @@ page("outreach.html", "Outreach — Prophetic Intercession", "Prison outreach, r
 # ================================ CHANNELS ================================
 def chan(bg, icon, title, text, btn):
     return f'<div class="card rv" style="display:flex;flex-direction:column;gap:10px"><span class="qicon" style="background:{bg};width:56px;height:56px;border-radius:16px">{icon}</span><h3 style="font-size:1.6rem;margin:0">{title}</h3><p>{text}</p><div style="margin-top:auto;padding-top:10px">{btn}</div></div>'
-channels = phero("Channels", "One altar, <span class='hl'>every screen</span>", "Our prayers are online — on Zoom, TikTok and YouTube. Our prayer stretches happen on Zoom.", "gallery/g09.jpg") + f'''
+channels = phero("Channels", "One altar, <span class='hl'>every screen</span>", "Our prayers are online — on Zoom, TikTok and YouTube. Our prayer stretches happen on Zoom.", "gallery/g15.jpg") + f'''
 <section class="sec"><div class="wrap g2" style="align-items:stretch">
 {chan("#25d366", WA, "WhatsApp", "Prayer alerts, fliers, prophetic words and joining links — shared here first.", f'<a class="btn btn-whatsapp" data-link="whatsapp" href="#">{WA} Join the group</a>')}
 {chan("#2d8cff", ZOOM, "Zoom", "Our prayer stretches — like the 24 Hours Prayer Stretch — happen on Zoom.", '<a class="btn btn-line" href="events.html">See events</a>')}
@@ -497,10 +487,13 @@ give = phero("Give", "Sow a <span class='hl'>seed</span>", "Choose how you’d l
   <div><p class="ge-step"><b>1</b> Choose a method</p><div class="ge-methods" role="tablist" aria-label="Giving methods"></div><p class="ge-trust">{IC["shield"]}<span>Always confirm the account name before sending. We will never ask for your PIN or password.</span></p></div>
   <div><p class="ge-step"><b>2</b> Send your seed</p><div class="ge-panel" aria-live="polite"></div></div>
 </div></div></section>
-<section class="sec"><div class="wrap"><div class="sec-head"><div><span class="kicker">Where your seed goes</span><h2>Fuel for the mission</h2></div></div><div class="g4">
+<section class="sec"><div class="wrap"><div class="sec-head"><div><span class="kicker">Giving</span><h2>Where your seed goes</h2></div></div><div class="g4">
 {card("flame", "Prayer gatherings", "Prayer stretches on Zoom and live prayer online.")}{card("hands", "Prison outreach", "Hope and practical care in Douala.")}{card("globe", "Rural missions", "The Gospel in remote communities.")}{card("heart", "The orphanage", "A home for children who need a family.")}
 </div></div></section>'''
 page("give.html", "Give — Prophetic Intercession", "Give through MTN MoMo, Zelle or BNB / USDT (BEP-20).", give,
      '<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" defer></script>\n')
 
 print("built v3:", sorted(p.name for p in ROOT.glob("*.html")))
+
+for old, new in (("founder.html", "convener.html"), ("connect.html", "prayer.html")):
+    (ROOT / old).write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Prophetic Intercession</title><meta http-equiv="refresh" content="0; url={new}"><link rel="canonical" href="{new}"></head><body><a href="{new}">Continue</a></body></html>\n')
