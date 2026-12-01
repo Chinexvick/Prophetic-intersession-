@@ -289,6 +289,14 @@ home = f'''
   </div>
 </section>
 
+<section class="sec night">
+  <div class="wrap field">
+    <div class="vframe rv"><video controls playsinline preload="metadata" poster="assets/video/outreach-care-packs.jpg"><source src="assets/video/outreach-care-packs.mp4" type="video/mp4">Your browser can’t play this video.</video></div>
+    <div class="rv"><span class="kicker">From the field</span><h2>Care packs, delivered <span class="hl">in Jesus’ name</span></h2><p class="muted">Food bags, soap, toothpaste and supplies, carried by the Prophetic Intercession family to men who needed them. This is what your seed and your prayers make possible.</p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px"><a class="btn btn-rose" href="give.html">Support the next outreach {AR}</a><a class="btn btn-line-w" href="outreach.html">See all outreach</a></div></div>
+  </div>
+</section>
+
 <section class="sec">
   <div class="wrap">
     <div class="sec-head"><div><span class="kicker">Get involved</span><h2 class="rv">Grow, serve and stay connected</h2></div></div>
@@ -451,6 +459,10 @@ def orow(id_, media_html, badge, title, text, items, extra=""):
     lis = "".join(f"<li>{x}</li>" for x in items)
     return f'<div class="g2 rv" id="{id_}" style="padding:44px 0;border-bottom:1px solid var(--line)"><div class="frame">{media_html}</div><div><span class="badge {badge[0]}">{badge[1]}</span><h2 style="font-size:clamp(2rem,4vw,2.8rem);margin-top:14px">{title}</h2><p>{text}</p><ul class="muted">{lis}</ul>{extra}</div></div>'
 outreach = phero("Outreach", "Prayer with <span class='hl'>hands &amp; feet</span>", "What we receive on our knees, we carry into the world.", "unity-hands.jpg") + f'''
+<section class="sec night" id="outreach-video"><div class="wrap field">
+  <div class="vframe rv"><video controls playsinline preload="metadata" poster="assets/video/outreach-care-packs.jpg"><source src="assets/video/outreach-care-packs.mp4" type="video/mp4">Your browser can’t play this video.</video></div>
+  <div class="rv"><span class="kicker">Watch the outreach</span><h2>Care packs, delivered <span class="hl">in Jesus’ name</span></h2><p class="muted">Bags of food, soap, toothpaste and supplies were packed and handed out one by one. Every pack carried a simple message: you are not forgotten by God.</p><a class="btn btn-rose" href="give.html" style="margin-top:18px">Support the next outreach {AR}</a></div>
+</div></section>
 <section class="sec" style="padding-top:40px"><div class="wrap">
 {orow("prison", '<button class="media-thumb video" data-yt="W36f2nty25o" aria-label="Play Prison Outreach Douala-Cameroon"><img src="https://i.ytimg.com/vi/W36f2nty25o/hqdefault.jpg" alt=""><span class="play"></span></button>', ("done", "Completed · Douala"), "Prison outreach", "“I was in prison, and ye came unto me” (Matthew 25:36). In Douala, Cameroon, we took the love of Christ behind prison walls.", ["Prayer and ministry of the Word with inmates", "Hope for those who feel forgotten", "Practical care for everyday needs"])}
 {orow("rural", '<img src="assets/img/rural-missions.jpg" alt="">', ("done", "Supported"), "Rural missions", "Standing with missionaries who carry the Gospel to remote, overlooked communities.", ["Support for missionaries", "Prayer covering for the mission field", "The Gospel where it is rarely heard"])}

@@ -62,6 +62,7 @@ var PI_WORDS = [
    type: "flyer" | "video" | "message"
    video: youtube = the ID after watch?v=   (or use url for TikTok etc.) */
 var PI_MEDIA = [
+  { type: "video", title: "Outreach: Care Packs Delivered", date: "2026-11", url: "assets/video/outreach-care-packs.mp4", image: "assets/video/outreach-care-packs.jpg", text: "Food, soap and supplies handed out by the Prophetic Intercession family." },
   // Videos from the ministry's YouTube channel (@PropheticAndIntercession)
   { type: "video", title: "Understanding the Power of Priesthood", date: "2026-11-13", youtube: "tucTp7GnCZg", text: "Teaching on the ministry’s foundational conviction: everything by priesthood." },
   { type: "video", title: "Death Has Been Swallowed Up", date: "2026-10-27", youtube: "xNMD8HumRPI" },
