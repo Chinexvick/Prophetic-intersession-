@@ -509,3 +509,17 @@ print("built v3:", sorted(p.name for p in ROOT.glob("*.html")))
 
 for old, new in (("founder.html", "convener.html"), ("connect.html", "prayer.html")):
     (ROOT / old).write_text(f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Prophetic Intercession</title><meta http-equiv="refresh" content="0; url={new}"><link rel="canonical" href="{new}"></head><body><a href="{new}">Continue</a></body></html>\n')
+
+# ---- 20% scale-down for sizes written inline in style="" attributes ----
+import re as _re
+def _fmt(v):
+    v = round(v, 1); return str(int(v)) if v == int(v) else str(v)
+def _scale_style(m):
+    st = m.group(1)
+    st = _re.sub(r'clamp\([^)]*\)', lambda c: _re.sub(r'(\d*\.?\d+)vw', lambda n: _fmt(float(n.group(1)) * .8) + 'vw', c.group(0)), st)
+    st = _re.sub(r'(-?\d*\.?\d+)px', lambda n: n.group(0) if abs(float(n.group(1))) <= 2 else _fmt(float(n.group(1)) * .8) + 'px', st)
+    return 'style="' + st + '"'
+for _f in ROOT.glob("*.html"):
+    _t = _f.read_text()
+    _f.write_text(_re.sub(r'style="([^"]*)"', _scale_style, _t))
+print("inline styles scaled")

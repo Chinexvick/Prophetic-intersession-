@@ -9,11 +9,19 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 
   /* ---------- mobile menu + dropdowns ---------- */
-  var burger = $(".burger");
+  var burger = $(".burger"), menuEl = $(".menu"), hdrEl = $(".hdr");
+  // the panel always starts right under the header, whether or not the announcement bar is showing
+  function placeMenu() {
+    if (!menuEl || !hdrEl) return;
+    if (body.classList.contains("nav-open")) menuEl.style.top = Math.max(0, Math.round(hdrEl.getBoundingClientRect().bottom)) + "px";
+    else menuEl.style.top = "";
+  }
   if (burger) burger.addEventListener("click", function () {
     var open = body.classList.toggle("nav-open");
     burger.setAttribute("aria-expanded", String(open));
+    placeMenu();
   });
+  window.addEventListener("resize", placeMenu);
   $$(".menu > li > button").forEach(function (b) {
     b.addEventListener("click", function () {
       var li = b.parentNode, open = !li.classList.contains("open");
@@ -23,7 +31,7 @@
     });
   });
   document.addEventListener("click", function (e) { if (!e.target.closest(".menu")) $$(".menu > li.open").forEach(function (x) { x.classList.remove("open"); }); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { body.classList.remove("nav-open"); $$(".menu > li.open").forEach(function (x) { x.classList.remove("open"); }); } });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { body.classList.remove("nav-open"); placeMenu(); $$(".menu > li.open").forEach(function (x) { x.classList.remove("open"); }); } });
 
   /* ---------- reveal ---------- */
   var io = "IntersectionObserver" in window ? new IntersectionObserver(function (en) {
