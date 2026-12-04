@@ -73,8 +73,7 @@ def header(active):
             links = "".join(f'<a href="{h}">{t}<small>{d}</small></a>' for h, t, d in sub)
             items.append(f'<li><button aria-expanded="false">{label} {IC["chev"]}</button><div class="drop">{links}</div></li>')
     items.append(f'<li class="mobile-give"><a class="btn btn-rose" href="give.html" style="justify-content:center">Give a seed</a></li>')
-    return f'''<div class="annc">Join the Prophetic Intercession prayer family on WhatsApp<a data-link="whatsapp" href="channels.html">Join here</a></div>
-<header class="hdr">
+    return f'''<header class="hdr">
   <div class="wrap hdr-in">
     <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="Prophetic Intercession logo" width="46" height="46"><span>Prophetic Intercession<small>A global interdenominational ministry</small></span></a>
     <nav aria-label="Main"><ul class="menu">{"".join(items)}</ul></nav>
@@ -130,7 +129,7 @@ MANDATE = [
  ("Birthing and Sustaining Genuine Revival", "To become a spiritual catalyst for revival through persistent intercession, consecration, repentance and the stirring of spiritual hunger, raising people who will contend for a fresh move of God in the Church and across the nations.", "Habakkuk 3:2 · Acts 2:1–4 · Joel 2:28–29 · 2 Chronicles 7:14"),
  ("Awakening Gifts, Callings and Spiritual Destinies", "To create an atmosphere of spiritual growth, impartation, discipleship and prophetic activation where believers discover, develop and deploy their God-given gifts, callings and assignments for kingdom advancement.", "2 Timothy 1:6 · 1 Timothy 4:14 · Ephesians 4:11–13 · Romans 12:6–8"),
  ("Demonstrating the Supernatural Reality of the Risen Christ", "To cultivate a community that believes, pursues and demonstrates the supernatural ministry of the Holy Spirit through the gifts of the Spirit, divine healing, miracles, signs and wonders, bringing glory to Jesus Christ.", "Mark 16:17–20 · Acts 4:29–33 · Hebrews 2:3–4 · 1 Corinthians 2:4–5"),
- ("Evangelism", "To labour in intercession for the salvation of the lost and translate this burden into intentional evangelism that brings people into the knowledge of Jesus Christ.", "Romans 10:1 · 2 Corinthians 5:18–20 · 2 Corinthians 4:3 · Matthew 28:19–20"),
+ ("Reaching Out to the Lost Through Evangelism", "To labour in intercession for the salvation of the lost and translate this burden into intentional evangelism that brings people into the knowledge of Jesus Christ.", "Romans 10:1 · 2 Corinthians 5:18–20 · 2 Corinthians 4:3 · Matthew 28:19–20"),
  ("A Global Network of Prayer and Spiritual Collaboration", "To unite believers, prayer movements, churches and ministries across denominations, cultures and nations into a global fellowship of intercessors, fostering corporate prayer, prophetic accountability and kingdom partnerships.", "John 17:20–23 · Acts 1:14 · Matthew 18:19–20 · Ephesians 4:3–6"),
  ("The Compassion of Christ Through Social Impact", "To translate spiritual convictions into tangible expressions of Christ’s love by reaching the vulnerable, helping the helpless, supporting disadvantaged communities and initiating humanitarian projects that restore dignity.", "Isaiah 58:6–12 · James 1:27 · Matthew 25:35–40 · Acts 10:38"),
 ]
