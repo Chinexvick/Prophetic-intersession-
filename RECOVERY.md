@@ -31,3 +31,5 @@ Page text and menus: `tools/build_v5.py`. Blog posts: `v5/assets/js/blog.js`. Ev
 - Site administrator: ______  - Domain registrar login holder: ______  - Cloudflare account holder: ______
 
 _Last reviewed: 2026-12-15._
+
+_Auto-deploy test 2._
