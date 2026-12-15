@@ -215,3 +215,68 @@
   if (reduce) root.classList.add("is-paused");
   schedule();
 })();
+
+/* ---- site search overlay ---- */
+(function () {
+  var btns = document.querySelectorAll("[data-search-open]");
+  if (!btns.length) return;
+  var box = null, input, list, index = null, loading = false;
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function build() {
+    box = document.createElement("div"); box.className = "srch"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-label", "Search the site");
+    box.innerHTML = '<div class="srch-box"><div class="srch-bar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Search teachings, events, outreach, giving…" aria-label="Search"><button class="srch-close" type="button">ESC</button></div><ul class="srch-res"></ul><p class="srch-hint">Try: prayer, outreach, give, Zoom, prophetic, salvation</p></div>';
+    document.body.appendChild(box);
+    input = box.querySelector("input"); list = box.querySelector(".srch-res");
+    box.addEventListener("click", function (e) { if (e.target === box) close(); });
+    box.querySelector(".srch-close").addEventListener("click", close);
+    input.addEventListener("input", run);
+    input.addEventListener("keydown", function (e) { if (e.key === "Enter") { var a = list.querySelector("a"); if (a) location.href = a.getAttribute("href"); } });
+  }
+  function load(cb) {
+    if (index) return cb();
+    if (loading) return; loading = true;
+    fetch("assets/search.json").then(function (r) { return r.json(); }).then(function (j) { index = j; cb(); }).catch(function () { index = []; cb(); });
+  }
+  function run() {
+    var q = input.value.trim().toLowerCase();
+    if (q.length < 2) { list.innerHTML = ""; return; }
+    load(function () {
+      var words = q.split(/\s+/), out = [];
+      index.forEach(function (d) {
+        var t = d.t.toLowerCase(), x = d.x.toLowerCase(), score = 0, ok = true;
+        words.forEach(function (w) { var a = t.indexOf(w) > -1, b = x.indexOf(w) > -1; if (!a && !b) ok = false; score += (a ? 5 : 0) + (b ? 1 : 0); });
+        if (ok) out.push({ d: d, s: score });
+      });
+      out.sort(function (a, b) { return b.s - a.s; });
+      if (!out.length) { list.innerHTML = '<li class="srch-empty">No results for “' + esc(input.value) + '”. Try a different word.</li>'; return; }
+      var re = new RegExp("(" + words.map(function (w) { return w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"); }).join("|") + ")", "ig");
+      list.innerHTML = out.slice(0, 8).map(function (o) {
+        var x = o.d.x, i = x.toLowerCase().indexOf(words[0]), snip = i > 60 ? "…" + x.slice(i - 50, i + 110) : x.slice(0, 140);
+        return '<li><a href="' + o.d.u + '"><strong>' + esc(o.d.t).replace(re, "<mark>$1</mark>") + '</strong><span>' + esc(snip).replace(re, "<mark>$1</mark>") + "</span></a></li>";
+      }).join("");
+    });
+  }
+  function open() { if (!box) build(); box.classList.add("open"); input.value = ""; list.innerHTML = ""; setTimeout(function () { input.focus(); }, 30); load(function () {}); }
+  function close() { if (box) box.classList.remove("open"); }
+  btns.forEach(function (b) { b.addEventListener("click", open); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") close(); if ((e.key === "/" || (e.key === "k" && (e.ctrlKey || e.metaKey))) && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "")) { e.preventDefault(); open(); } });
+})();
+
+/* ---- forms: "email or WhatsApp" check, contact topic prefill ---- */
+(function () {
+  document.querySelectorAll("form[data-require-one]").forEach(function (form) {
+    var names = form.getAttribute("data-require-one").split(","), err = document.createElement("p");
+    err.className = "form-err"; err.hidden = true; err.textContent = "Please give us an email address or a WhatsApp number so we can reach you.";
+    var btn = form.querySelector("button[type=submit]"); form.insertBefore(err, btn);
+    form.addEventListener("submit", function (e) {
+      var any = names.some(function (n) { var el = form.elements[n]; return el && el.value.trim(); });
+      err.hidden = any;
+      if (!any) { e.preventDefault(); e.stopImmediatePropagation(); err.scrollIntoView({ block: "center", behavior: "smooth" }); }
+    }, true);
+  });
+  var topic = new URLSearchParams(location.search).get("topic"), sel = document.getElementById("ct"), msg = document.getElementById("cm");
+  if (topic && sel) {
+    sel.value = topic;
+    if (topic === "salvation" && msg && !msg.value) msg.value = "I prayed the prayer of salvation and gave my life to Jesus Christ. I would like to be prayed with and guided on my next steps.";
+  }
+})();
