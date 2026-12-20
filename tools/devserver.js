@@ -1,6 +1,6 @@
 /* Local test server: serves v5/ and runs the /api handlers. Usage: DATABASE_URL=... PI_DEBUG_CODES=1 node tools/devserver.js 8046 */
 const http = require("http"), fs = require("fs"), path = require("path"), url = require("url");
-const root = path.join(__dirname, "..", "v5");
+const root = path.join(__dirname, "..", process.argv[3] || "v5");
 const mime = { ".html": "text/html", ".js": "application/javascript", ".css": "text/css", ".json": "application/json", ".jpg": "image/jpeg", ".png": "image/png", ".svg": "image/svg+xml", ".webp": "image/webp", ".mp4": "video/mp4" };
 http.createServer((req, res) => {
   const u = url.parse(req.url, true);
@@ -11,6 +11,7 @@ http.createServer((req, res) => {
     req.query = u.query;
     return Promise.resolve(require(f)(req, res)).catch(e => { console.error(e); res.statusCode = 500; res.end("err"); });
   }
+  if (p === "/" && !fs.existsSync(path.join(root, "index.html"))) p = "/admin/index.html";
   if (p.endsWith("/")) p += "index.html";
   let f = path.join(root, p);
   if (!f.startsWith(root)) { res.statusCode = 403; return res.end(); }

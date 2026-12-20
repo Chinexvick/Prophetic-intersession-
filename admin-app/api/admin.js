@@ -113,7 +113,7 @@ async function staffAdmin(req, res, s, b) {
     const role = b.role === "super" ? "super" : "staff";
     if (await q("select 1 from staff where email=$1", [email]).then(r => r.length)) return fail(res, 400, "That email already has access.");
     await q("insert into staff(email,name,role,permissions,status,created_by) values($1,$2,$3,$4,'invited',$5)", [email, name, role, permList(b.permissions), s.id]);
-    const link = U.siteBase(req) + "/admin/";
+    const link = U.adminBase(req) + "/";
     const m = await mail.inviteMail(email, name, link, s.name || "The ministry");
     await U.log(s.email, "team.create", email + " (" + role + ") " + permList(b.permissions).join(","));
     return ok(res, { ok: true, emailed: m.ok, mailError: m.ok ? undefined : m.error, link });
@@ -147,7 +147,7 @@ async function staffAdmin(req, res, s, b) {
     const t = (await q("select * from staff where id=$1", [String(b.id || "")]))[0];
     if (!t) return fail(res, 404, "Not found");
     if (a === "reset") { if (t.id === s.id) return fail(res, 400, "Use Change password for your own account."); await q("update staff set password_hash=null, status='invited' where id=$1", [t.id]); await q("delete from sessions where staff_id=$1", [t.id]); }
-    const link = U.siteBase(req) + "/admin/";
+    const link = U.adminBase(req) + "/";
     const m = await mail.inviteMail(t.email, t.name, link, s.name || "The ministry");
     await U.log(s.email, "team." + a, t.email);
     return ok(res, { ok: true, emailed: m.ok, mailError: m.ok ? undefined : m.error, link });

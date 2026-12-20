@@ -117,5 +117,11 @@ function siteBase(req) {
   const h = req.headers["x-forwarded-host"] || req.headers.host || "propheticintercession.org";
   return (/localhost|127\.0\.0\.1/.test(h) ? "http://" : "https://") + h;
 }
-module.exports = { PERMS, send, readBody, ipOf, sha, rkey, allow, hashPw, checkPw, pwProblem, newSession, cookieHdr,
+function adminBase(req) {
+  if (process.env.ADMIN_URL) return String(process.env.ADMIN_URL).replace(/\/+$/, "");
+  const h = (req && (req.headers["x-forwarded-host"] || req.headers.host)) || "";
+  if (/localhost|127\.0\.0\.1/.test(h)) return "http://" + h;
+  return "https://admin.propheticintercession.org";
+}
+module.exports = { adminBase, PERMS, send, readBody, ipOf, sha, rkey, allow, hashPw, checkPw, pwProblem, newSession, cookieHdr,
   getStaff, can, me, sameOrigin, log, cleanEmail, safeUrl, siteBase, SESSION_HOURS };

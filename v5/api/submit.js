@@ -14,7 +14,7 @@ async function notify(req, perm, subject, line) {
     const rows = await q("select email from staff where status='active' and (role='super' or $1 = any(permissions))", [perm]);
     const on = (await q("select value from settings where key='notify'"))[0];
     if (on && on.value === false) return;
-    const link = U.siteBase(req) + "/admin/";
+    const link = U.adminBase(req) + "/";
     await Promise.allSettled(rows.slice(0, 8).map(r => mail.noticeMail(r.email, subject, line, link)));
   } catch (e) { /* never block a visitor on notification trouble */ }
 }
