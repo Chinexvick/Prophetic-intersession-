@@ -1,6 +1,6 @@
 # Prophetic Intercession — Website
 
-Static multi-page site (HTML/CSS/JS, no build step). Open `index.html` or host the folder on any static host (Netlify, Vercel, GitHub Pages).
+Static multi-page site (HTML/CSS/JS, no build step). Open `index.html` or the live site runs on Cloudflare Pages (see RECOVERY.md).
 
 Pages: `index.html`, `about.html`, `founder.html`, `outreach.html`, `events.html`, `connect.html` (prayer requests), `give.html`.
 
