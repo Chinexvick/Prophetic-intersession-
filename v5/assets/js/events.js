@@ -35,6 +35,8 @@ var PI_EVENTS = [
   // }
 ];
 
+if (window.PI_DYN && PI_DYN.events) PI_EVENTS = PI_EVENTS.concat(PI_DYN.events);
+
 (function () {
   "use strict";
   var upEl = document.getElementById("upcoming-events");

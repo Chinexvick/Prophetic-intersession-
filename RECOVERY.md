@@ -24,6 +24,17 @@ No passwords or keys are stored here. Ask the site administrator for account acc
 ## Backups
 The full site and its history are in the GitHub repository. Download a copy at any time with **Code → Download ZIP**. Keep a second copy of the ministry logo and photos (in `v5/assets/img`) in cloud storage.
 
+## Admin dashboard (prayer requests, testimonies, events, blog, gallery, team)
+- Address: `propheticintercession.org/admin`. The super admin signs in with her email; the first time, an emailed 6-digit code lets her create her own password. She adds other admins/staff under **Team & access** and ticks what each may use.
+- Code: `v5/admin/` (screens) and `v5/api/` (server). The data lives in a Postgres database called `prophetic_intercession` on Neon (role `prophetic_app`). The table definitions are in `db/schema.sql`.
+- Settings (Vercel project → Settings → Environment Variables; **values are never stored in GitHub**):
+  - `DATABASE_URL` – connection string for the `prophetic_intercession` database (Neon console → Connection details; use the `prophetic_app` role)
+  - `RESEND_API_KEY` – the email service key used to send sign-in codes and invitations (resend.com → API Keys). `MAIL_FROM` is optional.
+  - `PI_SALT` – any long random text (used when hashing visitor IPs for spam limits)
+  - `PI_DEBUG_CODES` – **never set this on the live site** (test sites only)
+- If she is locked out and email is down: run `update staff set password_hash = null, status = 'invited' where email = '...'` in the Neon SQL editor, then she repeats the first-time sign-in.
+- Back up the data: Neon console → Branches → create a branch/snapshot, or export with `pg_dump`.
+
 ## Making changes
 Page text and menus: `tools/build_v5.py`. Blog posts: `v5/assets/js/blog.js`. Events/programs: `v5/assets/js/events.js`. Giving details: `v5/assets/js/content.js`. After editing, run `python3 tools/build_v5.py` and deploy.
 
@@ -32,4 +43,3 @@ Page text and menus: `tools/build_v5.py`. Blog posts: `v5/assets/js/blog.js`. Ev
 
 _Last reviewed: 2026-12-15._
 
-_Auto-deploy test 2._

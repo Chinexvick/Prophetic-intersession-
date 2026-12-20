@@ -146,7 +146,7 @@ var PI_POSTS = [
     var words = (p.body || []).join(" ").split(/\s+/).length;
     return Math.max(1, Math.round(words / 200));
   }
-  var posts = PI_POSTS.slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
+  var posts = PI_POSTS.concat((window.PI_DYN && PI_DYN.posts) || []).slice().sort(function (a, b) { return String(b.date).localeCompare(String(a.date)); });
   function card(p, featured) {
     return '<a class="post-card' + (featured ? " featured" : "") + ' reveal in" href="blog-post.html?p=' + encodeURIComponent(p.slug) + '">' +
       '<div class="post-cover"><img src="' + esc(p.cover) + '" alt="" loading="lazy" style="object-position:' + esc(p.coverPosition || "center") + '"><span class="post-cat">' + esc(p.category) + '</span></div>' +

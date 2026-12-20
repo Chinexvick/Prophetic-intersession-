@@ -7,6 +7,7 @@ tabs, spotlight, convener, numbered mandate, partner, projects, connect grid,
 salvation steps, channels promo, final CTA). Own design: v3.css + app3.js.
 Content/data scripts are shared with Versions A and B."""
 import pathlib
+import re
 ROOT = pathlib.Path(__file__).resolve().parent.parent / "v5"
 
 S = lambda d, extra="": f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"{extra}>{d}</svg>'
@@ -114,8 +115,11 @@ FINAL = f'''<section class="final">
 
 
 def page(fname, title, desc, body, scripts=""):
-    html = (head(title, desc) + "\n<body>\n" + header(fname) + "\n<main>\n" + body.strip() + "\n</main>\n" + FINAL + "\n" + scripts +
+    html = (head(title, desc) + "\n<body>\n" + header(fname) + "\n<main>\n" + body.strip() + "\n</main>\n" + FINAL + "\n" +
+            '<script src="/api/content?js=1"></script>\n' + scripts +
             '<script src="assets/js/content.js"></script>\n<script src="assets/js/engine.js"></script>\n<script src="assets/js/app3.js"></script>\n</body>\n</html>\n')
+    # hidden spam-trap field: people never see it, bots fill it in
+    html = re.sub(r'(<form[^>]*data-mail-form[^>]*>)', r'\1<div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>', html)
     (ROOT / fname).write_text(html)
 
 

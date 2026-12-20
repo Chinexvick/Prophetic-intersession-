@@ -172,14 +172,41 @@
     if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(function () { toast("Copied"); });
     else toast(text);
   });
+  /* forms save straight to the ministry dashboard (see /api/submit) */
+  var KIND = { "Prayer Request": "prayer", "Website message": "contact", "Testimony": "testimony", "Newsletter subscription": "newsletter", "Watch Sign-up": "watch" };
+  var THANKS = {
+    prayer: ["Your request has been received", "Our intercessors will carry it to the Lord. Someone from the prayer team will acknowledge it through the contact method you chose."],
+    contact: ["Message received", "Thank you for writing to us. The ministry team will get back to you through the contact detail you gave."],
+    testimony: ["Thank you for sharing", "Your testimony has been received. Our team will review it, and with your permission it may be published on this page to encourage others."],
+    newsletter: ["You are on the list", "Thank you for subscribing. We will send you prayer announcements and ministry updates."],
+    watch: ["Thank you, intercessor", "Your watch sign-up has been received. The team will confirm your hour with you."]
+  };
   $$("form[data-mail-form]").forEach(function (form) {
+    var kind = KIND[form.getAttribute("data-subject")] || "contact";
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       if (!form.reportValidity()) return;
-      var data = new FormData(form), lines = [];
-      data.forEach(function (v, k) { if (String(v).trim()) lines.push(k.charAt(0).toUpperCase() + k.slice(1) + ": " + v); });
-      if (!CONFIG.contactEmail) { toast("Our email line is being set up. Please reach us on our WhatsApp prayer group for now."); return; }
-      location.href = "mailto:" + CONFIG.contactEmail + "?subject=" + encodeURIComponent((form.getAttribute("data-subject") || "Message") + " — " + (data.get("name") || "Website visitor")) + "&body=" + encodeURIComponent(lines.join("\n"));
+      var payload = { form: kind }, data = new FormData(form);
+      data.forEach(function (v, k) { payload[k] = v; });
+      var btn = form.querySelector("button[type=submit]"), label = btn.innerHTML;
+      btn.disabled = true; btn.textContent = "Sending…";
+      var note = form.querySelector(".form-api-err"); if (note) note.remove();
+      fetch("/api/submit", { method: "POST", headers: { "Content-Type": "application/json", "X-PI": "1" }, body: JSON.stringify(payload) })
+        .then(function (r) { return r.json().catch(function () { return {}; }); })
+        .then(function (j) {
+          if (j && j.ok) {
+            var t = THANKS[kind];
+            var box = document.createElement("div"); box.className = "form-thanks"; box.setAttribute("role", "status");
+            box.innerHTML = '<span class="ft-ic">✓</span><h3></h3><p></p>';
+            box.querySelector("h3").textContent = t[0]; box.querySelector("p").textContent = t[1];
+            form.replaceWith(box); box.scrollIntoView({ block: "center", behavior: "smooth" });
+          } else { throw new Error((j && j.error) || "We could not send that just now. Please try again, or reach us on WhatsApp."); }
+        })
+        .catch(function (er) {
+          btn.disabled = false; btn.innerHTML = label;
+          var p = document.createElement("p"); p.className = "form-err form-api-err"; p.textContent = er.message || "Something went wrong. Please try again.";
+          form.insertBefore(p, btn); p.scrollIntoView({ block: "center", behavior: "smooth" });
+        });
     });
   });
   $$("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
@@ -278,5 +305,23 @@
   if (topic && sel) {
     sel.value = topic;
     if (topic === "salvation" && msg && !msg.value) msg.value = "I prayed the prayer of salvation and gave my life to Jesus Christ. I would like to be prayed with and guided on my next steps.";
+  }
+})();
+
+/* ---- notices managed from the dashboard: announcement bar + home ticker ---- */
+(function () {
+  var D = window.PI_DYN; if (!D || !D.settings) return;
+  var a = D.settings.announcement;
+  if (a && a.on && a.text) {
+    var bar = document.createElement(a.link ? "a" : "div");
+    bar.className = "pi-annc"; if (a.link) bar.href = a.link;
+    bar.textContent = a.text;
+    document.body.insertBefore(bar, document.body.firstChild);
+  }
+  var t = D.settings.ticker, track = document.querySelector(".strip-track");
+  if (track && t && t.length) {
+    var one = t.map(function (x) { var s = document.createElement("span"); s.textContent = x; return s; });
+    var n = Math.max(2, Math.ceil(10 / t.length) * 2);
+    track.textContent = ""; for (var i = 0; i < n; i++) one.forEach(function (s) { track.appendChild(s.cloneNode(true)); });
   }
 })();

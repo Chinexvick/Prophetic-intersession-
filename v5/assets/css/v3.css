@@ -848,3 +848,12 @@ html:has(body.nav-open) { overflow: hidden; }
 .srch-empty { padding: 22px 18px; color: var(--muted); }
 .srch-hint { padding: 12px 18px 16px; font-size: .82rem; color: var(--muted); }
 .salv h2 { font-size: clamp(2rem, 3.5vw, 3rem); }
+
+/* ---- dashboard-connected forms ---- */
+.hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.form-thanks { text-align: center; padding: 32px 18px; background: #fff7ec; border: 1px solid #f1dcc0; border-radius: var(--r-lg); }
+.form-thanks .ft-ic { display: inline-grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: var(--rose); color: #fff; font-size: 1.6rem; margin-bottom: 12px; }
+.form-thanks h3 { margin-bottom: .3em; }
+.form-thanks p { color: var(--muted); max-width: 44ch; margin: 0 auto; }
+.pi-annc { display: block; text-align: center; background: linear-gradient(90deg, var(--rose-deep), var(--rose)); color: #fff; font-weight: 700; font-size: .92rem; padding: 9px 16px; text-decoration: none; }
+a.pi-annc:hover { background: var(--rose-deep); }

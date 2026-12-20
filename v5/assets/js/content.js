@@ -134,6 +134,11 @@ var PI_GIVING = [
 var PI_TESTIMONIES = [
   // { text: "What God did…", name: "First name or Anonymous", place: "City, Country" }
 ];
+/* content published from the dashboard (loaded from /api/content before this file) */
+if (window.PI_DYN) {
+  PI_TESTIMONIES = PI_TESTIMONIES.concat(PI_DYN.testimonies || []);
+  PI_GALLERY = (PI_DYN.gallery || []).map(function (g) { return { url: g.url, caption: g.caption }; }).concat(PI_GALLERY);
+}
 
 /* ===================================================================== */
 (function () {

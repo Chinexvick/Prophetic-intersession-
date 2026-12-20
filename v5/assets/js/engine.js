@@ -9,8 +9,8 @@
     });
   }
   var G = (typeof PI_GALLERY !== "undefined") ? PI_GALLERY : [];
-  var big = function (g) { return "assets/img/gallery/g" + g.n + ".jpg"; };
-  var small = function (g) { return "assets/img/gallery/g" + g.n + "-sm.jpg"; };
+  var big = function (g) { return g.url || ("assets/img/gallery/g" + g.n + ".jpg"); };
+  var small = function (g) { return g.url || ("assets/img/gallery/g" + g.n + "-sm.jpg"); };
 
   /* ---------- Two-row marquee (home) ---------- */
   $$("[data-marquee]").forEach(function (wrap) {
