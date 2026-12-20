@@ -24,7 +24,7 @@ No passwords or keys are stored here. Ask the site administrator for account acc
 ## Backups
 The full site and its history are in the GitHub repository. Download a copy at any time with **Code → Download ZIP**. Keep a second copy of the ministry logo and photos (in `v5/assets/img`) in cloud storage.
 
-## Admin dashboard (lives at admin.propheticintercession.org — separate Vercel project, root directory `admin-app`) (prayer requests, testimonies, events, blog, gallery, team)
+## Admin dashboard (Cloudflare Pages project `prophetic-intercession-admin`, D1 database `prophetic-intercession`; code shared in `cf-shared/`, run `python3 tools/sync_cf.py` after editing it)
 - Address: `propheticintercession.org/admin`. The super admin signs in with her email; the first time, an emailed 6-digit code lets her create her own password. She adds other admins/staff under **Team & access** and ticks what each may use.
 - Code: `v5/admin/` (screens) and `v5/api/` (server). The data lives in a Postgres database called `prophetic_intercession` on Neon (role `prophetic_app`). The table definitions are in `db/schema.sql`.
 - Settings (Vercel project → Settings → Environment Variables; **values are never stored in GitHub**):

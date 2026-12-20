@@ -1,0 +1,9 @@
+name = "prophetic-intercession-admin"
+pages_build_output_dir = "dist"
+compatibility_date = "2025-06-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "prophetic-intercession-admin"
+database_id = "7acbdf6f-ced3-4902-9845-1e938519af46"

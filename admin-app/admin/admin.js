@@ -220,10 +220,10 @@
         var im = new Image();
         im.onerror = function () { no(new Error("That does not look like an image.")); };
         im.onload = function () {
-          var max = 1600, w = im.width, h = im.height, k = Math.min(1, max / Math.max(w, h));
+          var max = 1400, w = im.width, h = im.height, k = Math.min(1, max / Math.max(w, h));
           var c = document.createElement("canvas"); c.width = Math.round(w * k); c.height = Math.round(h * k);
           c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-          ok(c.toDataURL("image/jpeg", 0.82));
+          ok(c.toDataURL("image/jpeg", 0.78));
         };
         im.src = fr.result;
       };
