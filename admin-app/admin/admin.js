@@ -41,7 +41,10 @@
         var box = document.getElementById("ts-box");
         if (!box) { box = document.createElement("div"); box.id = "ts-box"; box.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60"; document.body.appendChild(box); }
         box.innerHTML = "";
-        window.turnstile.render(box, { sitekey: TS.key, appearance: "interaction-only", callback: function (t) { ok(t); }, "error-callback": function () { ok(""); }, "timeout-callback": function () { ok(""); } });
+        var hint = setTimeout(function () { toast("Please tick “Verify you are human” at the bottom of the screen.", false); }, 3500);
+        var give = setTimeout(function () { ok(""); }, 90000);
+        function done(t) { clearTimeout(hint); clearTimeout(give); ok(t); }
+        window.turnstile.render(box, { sitekey: TS.key, appearance: "interaction-only", callback: function (t) { done(t); }, "error-callback": function () { done(""); }, "timeout-callback": function () { done(""); } });
       });
     });
   }
