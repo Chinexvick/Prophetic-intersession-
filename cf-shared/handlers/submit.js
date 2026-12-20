@@ -15,7 +15,10 @@ async function notify(req, perm, subject, line) {
     const on = (await q("select value from settings where key='notify'"))[0];
     if (on && on.value === false) return;
     const link = U.adminBase(req) + "/";
-    await Promise.allSettled(rows.slice(0, 8).map(r => mail.noticeMail(r.email, subject, line, link)));
+    const box = (await q("select value from settings where key='inbox'"))[0];
+    const extra = box && box.value && box.value[perm] ? [box.value[perm]] : [];
+    const to = Array.from(new Set(rows.map(r => r.email).concat(extra))).slice(0, 10);
+    await Promise.allSettled(to.map(e => mail.noticeMail(e, subject, line, link)));
   } catch (e) { /* never block a visitor on notification trouble */ }
 }
 

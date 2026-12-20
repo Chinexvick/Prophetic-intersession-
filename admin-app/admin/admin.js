@@ -503,7 +503,7 @@
     $("#main").innerHTML = head("Site notices", "Small things you can change on the website without a developer.") + '<div id="sx"><div class="empty"><div class="spin" style="margin:auto"></div></div></div>';
     adm({ r: "settings", a: "get" }).then(function (j) {
       if (S.route !== "site") return; if (j.error) { $("#sx").innerHTML = '<div class="msg err">' + esc(j.error) + '</div>'; return; }
-      var a = j.settings.announcement || { on: false, text: "", link: "" }, t = (j.settings.ticker || []).join("\n"), notify = j.settings.notify !== false;
+      var a = j.settings.announcement || { on: false, text: "", link: "" }, t = (j.settings.ticker || []).join("\n"), notify = j.settings.notify !== false, ib = j.settings.inbox || {};
       $("#sx").innerHTML =
         '<div class="card pad" style="margin-bottom:16px" id="s-ann"><h3>Announcement bar</h3><p class="muted" style="color:var(--muted)">A slim bar across the very top of every page — good for a live prayer session or a special service.</p>' +
         fld({ k: "on", label: "Show the announcement bar", type: "check" }, a.on) + fld({ k: "text", label: "Message", ph: "Join our 24-hour prayer stretch this Friday" }, a.text) + fld({ k: "link", label: "Link (optional)", ph: "events.html or https://…" }, a.link) +
@@ -511,11 +511,15 @@
         '<div class="card pad" style="margin-bottom:16px" id="s-tick"><h3>Scrolling ticker (home page)</h3><p style="color:var(--muted)">One line per message. Leave empty to keep the ticker that is already on the website.</p>' +
         fld({ k: "ticker", label: "Ticker messages", type: "textarea", rows: 150 }, t) + '<button class="btn" data-save="ticker">Save ticker</button></div>' +
         '<div class="card pad" id="s-not"><h3>Email alerts</h3><p style="color:var(--muted)">When someone sends a prayer request, message or testimony, email the team members who handle that inbox. The email only says that something new arrived — never the private details.</p>' +
-        fld({ k: "notify", label: "Send email alerts to the team", type: "check" }, notify) + '<button class="btn" data-save="notify">Save</button></div>';
+        fld({ k: "notify", label: "Send email alerts to the team", type: "check" }, notify) + '<button class="btn" data-save="notify">Save</button></div>' +
+        '<div class="card pad" style="margin-top:16px" id="s-inbox"><h3>Inbox email addresses</h3><p style="color:var(--muted)">Shared mailboxes that also get the alert when something new arrives. Leave a box empty to skip it.</p>' +
+        fld({ k: "prayers", label: "Prayer requests", ph: "prayers@example.org" }, ib.prayers || "") + fld({ k: "testimonies", label: "Testimonies", ph: "testimonies@example.org" }, ib.testimonies || "") + fld({ k: "messages", label: "Messages & sign-ups (optional)", ph: "hello@example.org" }, ib.messages || "") +
+        '<button class="btn" data-save="inbox">Save addresses</button></div>';
       $("#sx").onclick = function (e) {
         var b = e.target.closest("[data-save]"); if (!b) return; var key = b.getAttribute("data-save"), val;
         if (key === "announcement") { var c = b.parentNode; val = { on: $("[name=on]", c).checked, text: $("[name=text]", c).value, link: $("[name=link]", c).value }; if (val.on && !val.text.trim()) return toast("Type the message first.", true); }
         else if (key === "ticker") val = $("[name=ticker]", b.parentNode).value.split("\n");
+        else if (key === "inbox") { var ic = b.parentNode; val = { prayers: $("[name=prayers]", ic).value, testimonies: $("[name=testimonies]", ic).value, messages: $("[name=messages]", ic).value }; }
         else val = $("[name=notify]", b.parentNode).checked;
         saveBtn(b, true); adm({ r: "settings", a: "set", key: key, value: val }).then(function (r) { saveBtn(b, false); toast(r.error || "Saved. Live on the website within a minute.", !!r.error); });
       };

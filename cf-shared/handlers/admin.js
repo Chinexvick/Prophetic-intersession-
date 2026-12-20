@@ -203,6 +203,7 @@ module.exports = async (req, res) => {
         if (key === "announcement") val = { on: B(val && val.on), text: T(val && val.text, 200), link: U.safeUrl(val && val.link) };
         else if (key === "ticker") val = (Array.isArray(val) ? val : []).map(x => T(x, 140)).filter(Boolean).slice(0, 20);
         else if (key === "notify") val = B(val);
+        else if (key === "inbox") val = { prayers: U.cleanEmail(val && val.prayers), testimonies: U.cleanEmail(val && val.testimonies), messages: U.cleanEmail(val && val.messages) };
         else return fail(res, 400, "Unknown setting");
         await q("insert into settings(key,value,updated_at) values($1,$2::jsonb,now()) on conflict (key) do update set value=excluded.value, updated_at=now()", [key, JSON.stringify(val)]);
         await U.log(s.email, "settings." + key, "");
