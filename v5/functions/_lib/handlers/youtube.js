@@ -82,6 +82,6 @@ module.exports = async function handler(req, res) {
     }
     // Nothing cached yet: the site keeps showing its built-in list.
     res.setHeader("Cache-Control", "public, s-maxage=60");
-    res.status(502).json({ error: "feed unavailable", videos: [] });
+    res.status(502).json({ error: "feed unavailable", detail: String(err && err.message || err).slice(0, 120), videos: [] });
   }
 };

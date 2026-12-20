@@ -627,6 +627,7 @@ for _f in sorted(ROOT.glob("*.html")):
     _title = _re.search(r"<title>(.*?)</title>", _t, _re.S).group(1).split(" — ")[0]
     _m = _re.search(r"<main>(.*?)</main>", _t, _re.S)
     _txt = _re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", _m.group(1) if _m else "", flags=_re.S)
+    _txt = _re.sub(r'<div class="hp".*?</div>', " ", _txt, flags=_re.S)
     _txt = _html.unescape(_re.sub(r"\s+", " ", _re.sub(r"<[^>]+>", " ", _txt))).strip()
     _idx.append({"u": _f.name, "t": _html.unescape(_title), "x": _txt[:1200]})
 _blog = (ROOT / "assets/js/blog.js").read_text()
