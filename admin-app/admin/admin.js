@@ -24,6 +24,28 @@
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; }); })
       .catch(function () { return { error: "No connection. Check your internet and try again.", _status: 0 }; });
   }
+  /* Cloudflare Turnstile token (a quick human check) for the sign-in steps */
+  var TS = { key: null, ready: null };
+  function tsInit() {
+    if (TS.ready) return TS.ready;
+    TS.ready = api("/api/auth", { action: "cfg" }).then(function (j) {
+      TS.key = j.sitekey || ""; if (!TS.key) return;
+      return new Promise(function (ok) { var s = document.createElement("script"); s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"; s.async = true; s.onload = ok; s.onerror = ok; document.head.appendChild(s); });
+    });
+    return TS.ready;
+  }
+  function tsToken() {
+    return tsInit().then(function () {
+      if (!TS.key || !window.turnstile) return "";
+      return new Promise(function (ok) {
+        var box = document.getElementById("ts-box");
+        if (!box) { box = document.createElement("div"); box.id = "ts-box"; box.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:60"; document.body.appendChild(box); }
+        box.innerHTML = "";
+        window.turnstile.render(box, { sitekey: TS.key, appearance: "interaction-only", callback: function (t) { ok(t); }, "error-callback": function () { ok(""); }, "timeout-callback": function () { ok(""); } });
+      });
+    });
+  }
+  function authApi(body) { return tsToken().then(function (t) { body.ts = t; return api("/api/auth", body); }); }
   function adm(body) {
     return api("/api/admin", body).then(function (j) {
       if (j._status === 401) { S.user = null; showLogin("Your session ended. Please sign in again."); return j; }
@@ -40,9 +62,9 @@
   }
   function renderLogin(m, extra) {
     extra = extra || {};
-    var h = '<div class="auth"><div class="auth-card"><div class="auth-brand"><img src="../assets/img/logo.png" alt=""><div><b>Prophetic Intercession</b><small>Ministry dashboard</small></div></div>';
+    var h = '<div class="auth"><div class="auth-card"><div class="auth-brand"><img src="/admin/logo.png" alt=""><div><b>Prophetic Intercession</b><small>Ministry dashboard</small></div></div>';
     if (L.step === "email") {
-      h += '<h1>Sign in</h1><p>Enter your email address to continue. If you are new here, we will email you a code so you can create your password.</p>' + msg(m) +
+      h += '<h1>Sign in</h1><p>This dashboard is for approved ministry admins only. Enter your email address to continue.</p>' + msg(m) +
         '<form id="f-email" novalidate><div class="field"><label for="em">Email address</label><input id="em" type="email" autocomplete="email" inputmode="email" value="' + esc(L.email) + '" required autofocus></div><button class="btn block" type="submit">Continue</button></form>';
     } else if (L.step === "password") {
       h += '<h1>Welcome back</h1><p>Signing in as <b>' + esc(L.email) + '</b> &middot; <button class="linkbtn" id="chg">change</button></p>' + msg(m) +
@@ -64,7 +86,7 @@
     if ((f = $("#f-email"))) f.addEventListener("submit", function (e) { e.preventDefault(); startFlow($("#em").value, f); });
     if ((f = $("#f-pw"))) f.addEventListener("submit", function (e) {
       e.preventDefault(); busy(f, true);
-      api("/api/auth", { action: "login", email: L.email, password: $("#pw").value }).then(function (j) {
+      authApi({ action: "login", email: L.email, password: $("#pw").value }).then(function (j) {
         busy(f, false); if (j.user) return enter(j.user); renderLogin({ type: "err", text: j.error || "Sign-in failed." });
       });
     });
@@ -72,7 +94,7 @@
       e.preventDefault();
       if ($("#np").value !== $("#np2").value) return renderLoginKeep({ type: "err", text: "The two passwords do not match." });
       busy(f, true);
-      api("/api/auth", { action: "code", email: L.email, code: $("#cd").value, password: $("#np").value, name: $("#nm") ? $("#nm").value : "" }).then(function (j) {
+      authApi({ action: "code", email: L.email, code: $("#cd").value, password: $("#np").value, name: $("#nm") ? $("#nm").value : "" }).then(function (j) {
         busy(f, false); if (j.user) return enter(j.user); renderLoginKeep({ type: "err", text: j.error || "That did not work." });
       });
     });
@@ -87,7 +109,7 @@
     email = String(email || "").trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return renderLogin({ type: "err", text: "Please enter a valid email address." });
     L.email = email; busy(form, true);
-    api("/api/auth", { action: "start", email: email }).then(function (j) {
+    authApi({ action: "start", email: email }).then(function (j) {
       if (j.error) { L.step = "email"; return renderLogin({ type: "err", text: j.error }); }
       if (j.next === "code") { L.step = "code"; L.reset = false; return renderLogin(codeNote(j)); }
       L.step = "password"; renderLogin();
@@ -97,7 +119,7 @@
     return j.sent === false ? { type: "err", text: "We could not send the email just now (" + (j.mailError || "mail not set up") + "). Please contact the site administrator." } : { type: "ok", text: "Code sent. Check your inbox (and your spam folder)." };
   }
   function sendCode(kind) {
-    api("/api/auth", { action: kind, email: L.email }).then(function (j) {
+    authApi({ action: kind, email: L.email }).then(function (j) {
       if (j.error) return renderLogin({ type: "err", text: j.error });
       L.step = "code"; L.reset = kind === "forgot"; renderLogin(codeNote(j));
     });
@@ -135,7 +157,7 @@
   }
   function renderShell() {
     app.innerHTML = '<div class="top"><button id="mb" aria-label="Menu">&#9776;</button><b>Prophetic Intercession</b></div><div class="shell"><aside class="side" id="side">' +
-      '<div class="auth-brand"><img src="../assets/img/logo.png" alt=""><div><b>Prophetic Intercession</b><small>Ministry dashboard</small></div></div>' +
+      '<div class="auth-brand"><img src="/admin/logo.png" alt=""><div><b>Prophetic Intercession</b><small>Ministry dashboard</small></div></div>' +
       '<nav class="nav" id="nav">' + navHtml() + '</nav>' +
       '<div class="side-foot"><b>' + esc(S.user.name || "Welcome") + '</b><span>' + esc(S.user.email) + '</span><div><span class="badge b-' + S.user.role + '" style="margin-top:6px">' + (S.user.role === "super" ? "Super admin" : "Team member") + '</span></div>' +
       '<button class="btn ghost sm" id="out" style="color:#fff;border-color:rgba(255,255,255,.3)">Sign out</button><a class="btn ghost sm" href="../" target="_blank" rel="noopener" style="color:#fff;border-color:rgba(255,255,255,.3);margin-top:8px;width:100%">View website &#8599;</a></div></aside>' +

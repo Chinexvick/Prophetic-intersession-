@@ -12,6 +12,20 @@ const U = require("../util");
 const mail = require("../mail");
 
 const bad = (res, code, msg) => U.send(res, code, { error: msg });
+const NO_ACCESS = "This email does not have access. Only approved ministry admins can sign in.";
+
+/* Cloudflare Turnstile: proves the visitor is a real person before any sign-in step runs */
+async function human(b, ip) {
+  const secret = process.env.TURNSTILE_SECRET;
+  if (!secret) return process.env.PI_DEBUG_CODES === "1";      // only test servers may run without it
+  const t = String(b.ts || "");
+  if (!t) return false;
+  try {
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: new URLSearchParams({ secret, response: t, remoteip: ip }) });
+    const j = await r.json();
+    return !!j.success;
+  } catch (e) { return false; }
+}
 
 async function issueCode(email, firstTime) {
   const recent = await q("select count(*) n from login_codes where email=$1 and created_at > $2", [email, new Date(Date.now() - 900000).toISOString()]);
@@ -33,6 +47,7 @@ module.exports = async (req, res) => {
   const action = String(b.action || "");
   const ip = U.ipOf(req);
   try {
+    if (action === "cfg") return U.send(res, 200, { sitekey: process.env.TURNSTILE_SITEKEY || "" });
     if (action === "me") {
       const s = await U.getStaff(req);
       return U.send(res, 200, { user: s ? U.me(s) : null });
@@ -63,11 +78,12 @@ module.exports = async (req, res) => {
 
     const email = U.cleanEmail(b.email);
     if (!email) return bad(res, 400, "Enter a valid email address.");
+    if (!(await human(b, ip))) return bad(res, 403, "We could not confirm you are a real person. Please refresh the page and try again.");
     if (!(await U.allow(U.rkey("auth-ip", ip), 40, 900))) return bad(res, 429, "Too many attempts. Please wait a few minutes.");
     const staff = (await q("select id, email, name, status, password_hash from staff where email=$1", [email]))[0];
 
     if (action === "start") {
-      if (!staff || staff.status === "suspended") return U.send(res, 200, { next: "password" });
+      if (!staff || staff.status === "suspended") return bad(res, 403, NO_ACCESS);
       if (staff.status === "invited" || !staff.password_hash) {
         const r = await issueCode(email, true);
         if (r.limited) return bad(res, 429, "A code was just sent. Please check your email, or wait a few minutes.");
@@ -77,11 +93,10 @@ module.exports = async (req, res) => {
     }
 
     if (action === "forgot") {
-      if (staff && staff.status === "active") {
-        const r = await issueCode(email, false);
-        if (!r.limited) return U.send(res, 200, { ok: true, sent: r.sent, mailError: r.mailError, debugCode: r.debugCode });
-      }
-      return U.send(res, 200, { ok: true, sent: true });
+      if (!staff || staff.status !== "active") return bad(res, 403, NO_ACCESS);
+      const r = await issueCode(email, false);
+      if (r.limited) return bad(res, 429, "A code was just sent. Please check your email, or wait a few minutes.");
+      return U.send(res, 200, { ok: true, sent: r.sent, mailError: r.mailError, debugCode: r.debugCode });
     }
 
     if (action === "login") {
